@@ -1,0 +1,11 @@
+# dependências e builds da janela (Electron)
+janela/node_modules/
+janela/dist/
+janela/registro.log
+
+# dados de quem usa: projetos salvos e scripts instalados ficam só no PC
+projetos/
+automacao/
+
+# configurações locais do editor/assistente
+.claude/

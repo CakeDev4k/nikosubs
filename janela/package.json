@@ -1,0 +1,54 @@
+{
+  "name": "lumina-legendas-janela",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Janela de app do NikoSubs (o nome interno fica igual para manter as configurações da janela de testes)",
+  "main": "main.js",
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  },
+  "author": "CakeDev4k",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "build": {
+    "appId": "io.github.cakedev4k.nikosubs",
+    "productName": "NikoSubs",
+    "extraMetadata": {
+      "name": "nikosubs",
+      "productName": "NikoSubs"
+    },
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      {
+        "from": "..",
+        "to": "app",
+        "filter": [
+          "index.html",
+          "manifest.webmanifest",
+          "servidor.js",
+          "css/**",
+          "js/**",
+          "icons/**"
+        ]
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "../icons/icon-256.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "NikoSubs",
+      "artifactName": "NikoSubs-Setup-${version}.exe"
+    }
+  }
+}

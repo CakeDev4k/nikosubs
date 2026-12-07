@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NikoSubs</title>
+  <meta name="theme-color" content="#0f171e">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+  <link rel="icon" type="image/png" sizes="256x256" href="icons/icon-256.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body class="home-mode">
+  <!-- ===================== TELA INICIAL ===================== -->
+  <section class="home" id="home">
+    <div class="home-inner">
+      <header class="home-head">
+        <div class="home-tools">
+          <button class="icon-btn" id="homeSettings" title="Configurações"><i data-icon="settings"></i></button>
+        </div>
+      </header>
+      <div class="home-start">
+        <button class="hdrop" data-home="video" title="Abrir vídeo ou áudio (ou arraste para a janela)">
+          <span class="hdrop-ic"><i data-icon="film"></i></span>
+          <b>Abrir vídeo</b>
+          <span>ou arraste para cá</span>
+        </button>
+        <div class="hmore">
+          <button class="hbtn" data-home="ai"><i data-icon="sparkles"></i>Gerar com IA</button>
+          <button class="hbtn" data-home="subs" title=".ass .ssa .srt .vtt .txt"><i data-icon="file-text"></i>Importar legenda</button>
+          <button class="hbtn" data-home="blank"><i data-icon="plus"></i>Em branco</button>
+        </div>
+      </div>
+      <div class="home-list-head">
+        <h2>Recentes <span id="homeCount"></span></h2>
+        <div class="search" id="homeSearchBox"><i data-icon="search"></i><input id="homeSearch" placeholder="Buscar…" spellcheck="false"></div>
+      </div>
+      <div class="proj-grid" id="projGrid"></div>
+    </div>
+  </section>
+
+  <!-- ===================== BARRA SUPERIOR ===================== -->
+  <header class="topbar">
+    <button class="back-btn" id="btnHome" title="Voltar aos projetos"><i data-icon="chevron-left"></i> Projetos</button>
+
+    <nav class="menus" id="menus">
+      <button class="menu-btn" data-menu="arquivo">Arquivo</button>
+      <button class="menu-btn" data-menu="editar">Editar</button>
+      <button class="menu-btn" data-menu="legendas">Legendas</button>
+      <button class="menu-btn" data-menu="tempo">Tempo</button>
+      <button class="menu-btn" data-menu="ver">Ver</button>
+      <button class="menu-btn" data-menu="automacao">Automação</button>
+    </nav>
+
+    <div class="title-wrap">
+      <input id="projTitle" class="proj-title" spellcheck="false" title="Nome do projeto">
+      <span class="save-state" id="saveState" title="Salvo automaticamente no navegador"><i data-icon="check"></i> Salvo</span>
+    </div>
+
+    <div class="top-actions">
+      <button class="icon-btn dock-edit-btn" id="btnDockEdit" title="Modo edição: mover, redimensionar e fechar os painéis" aria-pressed="false"><i data-icon="layout"></i></button>
+      <button class="icon-btn" id="btnUndo" title="Desfazer (Ctrl+Z)"><i data-icon="undo"></i></button>
+      <button class="icon-btn" id="btnRedo" title="Refazer (Ctrl+Y)"><i data-icon="redo"></i></button>
+      <button class="icon-btn" id="btnSettings" title="Configurações"><i data-icon="settings"></i></button>
+      <button class="btn ghost" id="btnAI"><i data-icon="sparkles"></i> Gerar legendas</button>
+      <button class="btn primary" id="btnExport"><i data-icon="download"></i> Exportar <i data-icon="chevron-down" class="sm"></i></button>
+    </div>
+  </header>
+
+  <!-- ===================== ÁREA DE TRABALHO ===================== -->
+  <main class="workspace" id="workspace">
+      <!-- vídeo -->
+      <div class="card video-card">
+        <div class="stage" id="stage">
+          <video id="video" playsinline preload="auto"></video>
+          <div class="audio-only" id="audioOnly"><i data-icon="music"></i><span id="audioName"></span></div>
+          <div class="stage-empty" id="stageEmpty">
+            <i data-icon="film"></i>
+            <p id="stageEmptyText">Nenhum vídeo aberto</p>
+            <div class="stage-empty-btns">
+              <button class="btn sm" id="btnReopen" hidden><i data-icon="film"></i> <span></span></button>
+              <button class="btn sm" data-cmd="openMedia"><i data-icon="folder"></i> Abrir vídeo</button>
+            </div>
+          </div>
+          <div class="stage-loading" id="stageLoading"><span class="spinner"></span><span id="stageLoadingText">Carregando vídeo…</span></div>
+          <div class="drop-hint" id="dropHint"><i data-icon="upload"></i><b>Solte para abrir</b></div>
+          <div class="tapbar" id="tapbar">
+            <div class="tap-head"><span class="rec-dot"></span> Sincronização por toque <span class="tap-count" id="tapCount"></span>
+              <button class="icon-btn sm" id="tapClose" title="Sair (Esc)"><i data-icon="x"></i></button></div>
+            <div class="tap-now" id="tapNow"></div>
+            <div class="tap-next" id="tapNext"></div>
+            <div class="tap-help">Segure <kbd>J</kbd> (ou o botão) enquanto a fala acontece e solte no fim · <kbd>Backspace</kbd> desfaz · <kbd>Espaço</kbd> pausa</div>
+            <button class="btn primary tap-btn" id="tapBtn">Segure para marcar</button>
+          </div>
+        </div>
+        <div class="transport">
+          <button class="icon-btn tp-skip" data-cmd="seekBack" title="Voltar 5 s (Shift+←)"><i data-icon="skip-back"></i></button>
+          <button class="play-btn" id="btnPlay" title="Reproduzir/pausar (Espaço)"><i data-icon="play"></i></button>
+          <button class="icon-btn tp-skip" data-cmd="seekFwd" title="Avançar 5 s (Shift+→)"><i data-icon="skip-forward"></i></button>
+          <div class="time-box"><span id="curTime">0:00:00.00</span><span class="tp-dur"><span class="sep">/</span><span id="durTime">0:00:00.00</span></span></div>
+          <input type="range" id="seek" class="seek" min="0" max="1000" value="0" step="1">
+          <select id="speed" class="mini-select" title="Velocidade">
+            <option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option>
+            <option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option>
+          </select>
+          <div class="vol-group">
+            <button class="icon-btn" id="btnMute" title="Som"><i data-icon="volume"></i></button>
+            <input type="range" id="volume" class="vol" min="0" max="1" step="0.01" value="1" title="Volume">
+          </div>
+          <button class="icon-btn tp-cc" id="btnSubsToggle" title="Mostrar/ocultar legendas no vídeo"><i data-icon="cc"></i></button>
+          <button class="icon-btn" id="btnFull" title="Tela cheia"><i data-icon="maximize"></i></button>
+        </div>
+      </div>
+
+
+      <!-- editor da linha atual -->
+      <div class="card editor-card" id="editor">
+        <div class="ed-head">
+          <div class="ed-title">
+            <button class="icon-btn sm" data-cmd="prevLine" title="Linha anterior (Alt+↑)"><i data-icon="chevron-up"></i></button>
+            <button class="icon-btn sm" data-cmd="nextLine" title="Próxima linha (Alt+↓)"><i data-icon="chevron-down"></i></button>
+            <span id="edLabel">Nenhuma linha</span>
+          </div>
+          <label class="switch" title="Comentário (não aparece no vídeo)"><input type="checkbox" id="edComment"><span></span>Comentário</label>
+        </div>
+
+        <div class="ed-times">
+          <div class="field time">
+            <label>Início</label>
+            <div class="input-group">
+              <input id="edStart" class="time-input" spellcheck="false">
+              <button class="icon-btn sm" data-cmd="setStart" title="Usar posição do vídeo (I ou Alt+1)"><i data-icon="arrow-start"></i></button>
+            </div>
+          </div>
+          <div class="field time">
+            <label>Fim</label>
+            <div class="input-group">
+              <input id="edEnd" class="time-input" spellcheck="false">
+              <button class="icon-btn sm" data-cmd="setEnd" title="Usar posição do vídeo (O ou Alt+2)"><i data-icon="arrow-end"></i></button>
+            </div>
+          </div>
+          <div class="field time small">
+            <label>Duração</label>
+            <input id="edDur" class="time-input" spellcheck="false">
+          </div>
+        </div>
+
+        <div class="ed-meta">
+          <div class="field grow">
+            <label>Estilo</label>
+            <div class="input-group">
+              <select id="edStyle" hidden tabindex="-1" aria-hidden="true"></select>
+              <button type="button" class="style-pick" id="edStyleBtn" aria-haspopup="listbox" title="Escolher estilo da linha"></button>
+              <button class="icon-btn sm" data-cmd="styles" title="Editar estilos (Alt+E)"><i data-icon="type"></i></button>
+            </div>
+          </div>
+          <div class="field grow">
+            <label>Ator / personagem</label>
+            <input id="edActor" list="actorList" spellcheck="false" placeholder="—">
+            <datalist id="actorList"></datalist>
+          </div>
+          <div class="field tiny">
+            <label>Camada</label>
+            <input id="edLayer" type="number" min="0" value="0">
+          </div>
+        </div>
+
+        <div class="fmt-bar">
+          <button class="fmt" data-tag="b" title="Negrito (Ctrl+B)"><b>B</b></button>
+          <button class="fmt" data-tag="i" title="Itálico (Ctrl+I)"><i>I</i></button>
+          <button class="fmt" data-tag="u" title="Sublinhado (Ctrl+U)"><u>U</u></button>
+          <button class="fmt" data-tag="s" title="Riscado"><s>S</s></button>
+          <span class="fmt-sep"></span>
+          <label class="fmt color" title="Cor do texto"><i data-icon="droplet"></i><input type="color" id="fmtColor" value="#ffd400"></label>
+          <button class="fmt" id="fmtPos" title="Posição na tela"><i data-icon="move"></i></button>
+          <button class="fmt" data-insert="\N" title="Quebra de linha (Shift+Enter)"><i data-icon="corner"></i></button>
+          <button class="fmt" data-insert="{\fad(200,200)}" title="Fade de entrada/saída">Fade</button>
+          <span class="fmt-sep"></span>
+          <button class="fmt" id="fmtClear" title="Remover todas as tags"><i data-icon="eraser"></i></button>
+          <span class="grow"></span>
+          <button class="fmt view-mode" id="fmtPreviewToggle" title="Como ver o texto: estilizado, com símbolos ou sem símbolos">Aa <i data-icon="chevron-down" class="sm"></i></button>
+        </div>
+
+        <div class="ed-text-wrap">
+          <textarea id="edText" spellcheck="true" placeholder="Digite a legenda aqui…  (Ctrl+Enter vai para a próxima linha)"></textarea>
+        </div>
+
+        <div class="ed-stats">
+          <span class="stat" id="stLines" title="Caracteres por linha">—</span>
+          <span class="stat" id="stCps" title="Caracteres por segundo (velocidade de leitura)">— CPS</span>
+          <span class="stat" id="stDur">—</span>
+          <span class="grow"></span>
+          <span class="hint"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> próxima</span>
+        </div>
+      </div>
+
+    <section class="card timeline-card">
+      <div class="tl-toolbar">
+        <div class="tl-group">
+          <button class="icon-btn sm" data-cmd="setStart" title="Início no cursor (I)"><i data-icon="arrow-start"></i></button>
+          <button class="icon-btn sm" data-cmd="setEnd" title="Fim no cursor (O)"><i data-icon="arrow-end"></i></button>
+          <button class="icon-btn sm" data-cmd="playLine" title="Tocar linha (P)"><i data-icon="play"></i></button>
+          <button class="icon-btn sm" data-cmd="split" title="Dividir no cursor (Alt+X)"><i data-icon="scissors"></i></button>
+          <button class="icon-btn sm" data-cmd="merge" title="Juntar com a próxima (Alt+J)"><i data-icon="merge"></i></button>
+        </div>
+        <div class="tl-group">
+          <span class="tl-wave-state" id="waveState"></span>
+          <button class="btn sm view-btn" id="btnTlView" title="Como mostrar a linha do tempo e os cortes"><i data-icon="eye"></i> <span id="tlViewLabel">Onda</span> <i data-icon="chevron-down" class="sm"></i></button>
+          <button class="icon-btn sm" data-cmd="zoomOut" title="Diminuir zoom (-)"><i data-icon="zoom-out"></i></button>
+          <button class="icon-btn sm" data-cmd="zoomIn" title="Aumentar zoom (+)"><i data-icon="zoom-in"></i></button>
+          <button class="icon-btn sm" data-cmd="zoomFit" title="Ver tudo"><i data-icon="fit"></i></button>
+        </div>
+      </div>
+      <div class="timeline" id="timeline"></div>
+    </section>
+
+
+    <section class="card grid-card">
+      <div class="grid-toolbar">
+        <div class="search">
+          <i data-icon="search"></i>
+          <input id="gridFilter" placeholder="Filtrar linhas…" spellcheck="false">
+        </div>
+        <span class="grid-count" id="gridCount">0 linhas</span>
+        <span class="grow"></span>
+        <button class="btn sm view-btn" id="btnGridView" title="Modo de exibição das legendas"><span id="gridViewIcon"></span> <span id="gridViewLabel">Tabela</span> <i data-icon="chevron-down" class="sm"></i></button>
+        <button class="btn sm" data-cmd="insertAfter" title="Nova linha (Alt+N)"><i data-icon="plus"></i> <span class="lbl">Nova linha</span></button>
+        <button class="icon-btn sm" data-cmd="duplicate" title="Duplicar (Ctrl+D)"><i data-icon="copy"></i></button>
+        <button class="icon-btn sm" data-cmd="toggleComment" title="Comentar/descomentar"><i data-icon="message"></i></button>
+        <button class="icon-btn sm danger" data-cmd="deleteLines" title="Excluir (Delete)"><i data-icon="trash"></i></button>
+      </div>
+      <div class="grid" id="grid">
+        <div class="grid-head">
+          <div class="c-num">#</div><div class="c-time">Início</div><div class="c-time">Fim</div><div class="c-dur">Dur.</div>
+          <div class="c-cps">CPS</div><div class="c-style">Estilo</div><div class="c-actor">Ator</div><div class="c-text">Texto</div>
+        </div>
+        <div class="grid-body" id="gridBody"><div class="grid-spacer" id="gridSpacer"></div></div>
+        <div class="grid-empty" id="gridEmpty">
+          <p>Nenhuma legenda ainda.</p>
+          <p class="dim">Arraste na forma de onda, clique em <b>Nova linha</b>, gere com IA ou importe um arquivo.</p>
+        </div>
+      </div>
+      <div class="ed-words" id="edWords" hidden></div>
+    </section>
+  </main>
+
+  <div id="menuLayer"></div>
+  <div id="modalRoot"></div>
+  <div id="toastRoot" class="toasts"></div>
+  <input type="file" id="fileMedia" accept="video/*,audio/*,.mkv" hidden>
+  <input type="file" id="fileSubs" accept=".ass,.ssa,.srt,.vtt,.txt" hidden>
+
+  <script src="js/subs.js"></script>
+  <script src="js/richtext.js"></script>
+  <script src="js/media.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/themes.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/timeline.js"></script>
+  <script src="js/timing.js"></script>
+  <script src="js/transcribe.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/dock.js"></script>
+  <script src="js/dialogs.js"></script>
+  <script src="js/vendor/fengari-web.js"></script>
+  <script src="js/aegisub-includes.js"></script>
+  <script src="js/lua-bridge.js"></script>
+  <script src="js/depctrl.js"></script>
+  <script src="js/automation.js"></script>
+  <script src="js/words.js"></script>
+  <script src="js/richedit.js"></script>
+  <script src="js/scrub.js"></script>
+</body>
+</html>
